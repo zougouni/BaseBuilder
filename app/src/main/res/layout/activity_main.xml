@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <com.zougouni.basebuilder.ui.PlannerView
+        android:id="@+id/glView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="@color/panel">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="4dp">
+            <Button android:id="@+id/btnNew" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/new_design" style="?android:attr/borderlessButtonStyle" />
+            <Button android:id="@+id/btnSave" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/save" style="?android:attr/borderlessButtonStyle" />
+            <Button android:id="@+id/btnLoad" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/load" style="?android:attr/borderlessButtonStyle" />
+            <Button android:id="@+id/btnShare" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/share" style="?android:attr/borderlessButtonStyle" />
+            <Button android:id="@+id/btnImport" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/import_design" style="?android:attr/borderlessButtonStyle" />
+            <Button android:id="@+id/btnUndo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/undo" style="?android:attr/borderlessButtonStyle" />
+            <Button android:id="@+id/btnRedo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/redo" style="?android:attr/borderlessButtonStyle" />
+        </LinearLayout>
+    </HorizontalScrollView>
+
+    <LinearLayout
+        android:id="@+id/costPanel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="52dp"
+        android:background="@color/panel"
+        android:orientation="vertical"
+        android:padding="8dp">
+        <TextView android:id="@+id/textInfo" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/no_selection" android:textColor="@color/accent" android:textSize="12sp" />
+        <TextView android:id="@+id/textCost" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text" android:textSize="12sp" />
+        <TextView android:id="@+id/textUpkeep" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text" android:textSize="12sp" />
+        <TextView android:id="@+id/textRaid" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text" android:textSize="12sp" />
+        <Spinner android:id="@+id/spinnerBoom" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/bottomPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@color/panel"
+        android:orientation="vertical"
+        android:padding="6dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Spinner android:id="@+id/spinnerTier" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+            <Spinner android:id="@+id/spinnerCat" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" />
+            <Button android:id="@+id/btnSelect" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/select" style="?android:attr/borderlessButtonStyle" />
+            <Button android:id="@+id/btnPlace" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/place" style="?android:attr/borderlessButtonStyle" />
+            <Button android:id="@+id/btnDeleteTool" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/delete" style="?android:attr/borderlessButtonStyle" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button android:id="@+id/btnLevelDown" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="−" style="?android:attr/borderlessButtonStyle" />
+            <TextView android:id="@+id/textLevel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textColor="@color/text" android:textSize="14sp" />
+            <Button android:id="@+id/btnLevelUp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+" style="?android:attr/borderlessButtonStyle" />
+            <Button android:id="@+id/btnRotate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/rotate" style="?android:attr/borderlessButtonStyle" />
+            <Button android:id="@+id/btnView" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/view2d" style="?android:attr/borderlessButtonStyle" />
+        </LinearLayout>
+
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <LinearLayout
+                android:id="@+id/paletteRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+    </LinearLayout>
+</FrameLayout>
