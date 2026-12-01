@@ -5,7 +5,7 @@ import android.opengl.GLSurfaceView
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.MotionEvent
-import com.zougouni.basebuilder.render.Renderer
+import com.zougouni.basebuilder.render.WorldRenderer
 import kotlin.math.abs
 import kotlin.math.hypot
 
@@ -13,7 +13,7 @@ class PlannerView @JvmOverloads constructor(context: Context, attrs: AttributeSe
     GLSurfaceView(context, attrs) {
 
     lateinit var controller: Controller
-    private lateinit var renderer: Renderer
+    private lateinit var renderer: WorldRenderer
 
     private var downX = 0f
     private var downY = 0f
@@ -30,7 +30,7 @@ class PlannerView @JvmOverloads constructor(context: Context, attrs: AttributeSe
 
     fun attach(c: Controller) {
         controller = c
-        renderer = Renderer(c)
+        renderer = WorldRenderer(c)
         setRenderer(renderer)
         renderMode = RENDERMODE_CONTINUOUSLY
     }

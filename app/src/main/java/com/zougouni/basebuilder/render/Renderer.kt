@@ -9,7 +9,7 @@ import java.nio.ByteOrder
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
 
-class Renderer(private val controller: Controller) : GLSurfaceView.Renderer {
+class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer {
 
     private var program = 0
     private var uMvp = 0
