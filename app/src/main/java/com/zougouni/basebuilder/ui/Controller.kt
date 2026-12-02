@@ -27,6 +27,7 @@ class Controller(val context: Context) {
     var level = 0
     var rot = 0
     var selected: Piece? = null
+    var transparentMode = false
     var ghost: Piece? = null
     var ghostValid = false
     var raidPath: List<Piece> = emptyList()
@@ -101,7 +102,7 @@ class Controller(val context: Context) {
         val planeY = when {
             kind == PieceKind.FOUNDATION || kind == PieceKind.FOUNDATION_TRI -> 0f
             kind.isDeployable -> Geometry.surfaceY(level)
-            else -> level * Geometry.H + 0.01f
+            else -> if (level >= 1) Geometry.surfaceY(level - 1) else 0f
         }
         val t = Geometry.rayPlane(ray, planeY) ?: return null
         val px = ray.origin[0] + ray.dir[0] * t

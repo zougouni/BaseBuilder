@@ -75,6 +75,7 @@
             <Button android:id="@+id/btnLevelUp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+" style="?android:attr/borderlessButtonStyle" />
             <Button android:id="@+id/btnRotate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/rotate" style="?android:attr/borderlessButtonStyle" />
             <Button android:id="@+id/btnView" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/view2d" style="?android:attr/borderlessButtonStyle" />
+            <Button android:id="@+id/btnTransp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/transparency" style="?android:attr/borderlessButtonStyle" />
         </LinearLayout>
 
         <HorizontalScrollView

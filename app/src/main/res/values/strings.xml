@@ -13,6 +13,7 @@
     <string name="delete">Supprimer</string>
     <string name="view2d">Vue 2D</string>
     <string name="view3d">Vue 3D</string>
+    <string name="transparency">Transparence</string>
     <string name="rotate">Pivoter</string>
     <string name="level_label">Étage</string>
     <string name="no_selection">Aucune sélection</string>

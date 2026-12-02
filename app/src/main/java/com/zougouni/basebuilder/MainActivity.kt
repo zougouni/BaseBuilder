@@ -141,6 +141,10 @@ class MainActivity : Activity() {
             controller.camera.twoD = !controller.camera.twoD
             btnView.setText(if (controller.camera.twoD) R.string.view3d else R.string.view2d)
         }
+        findViewById<Button>(R.id.btnTransp).setOnClickListener {
+            controller.transparentMode = !controller.transparentMode
+            glView.invalidateMesh()
+        }
         findViewById<Button>(R.id.btnLevelUp).setOnClickListener {
             controller.level = (controller.level + 1).coerceIn(0, 8)
             updatePanels()

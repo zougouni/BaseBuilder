@@ -54,12 +54,16 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
         GLES30.glUseProgram(program)
         GLES30.glUniformMatrix4fv(uMvp, 1, false, vp, 0)
         GLES30.glUniform3f(uLight, 0.5f, 1.0f, 0.35f)
-        GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, gridVbo)
-        bindAttribs()
-        GLES30.glDrawArrays(GLES30.GL_LINES, 0, gridCount)
+        // maillage des pièces
         GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, meshVbo)
         bindAttribs()
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, meshCount)
+        // grille dessinée par-dessus, sans test de profondeur : visible au travers des sols/murs
+        GLES30.glDisable(GLES30.GL_DEPTH_TEST)
+        GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, gridVbo)
+        bindAttribs()
+        GLES30.glDrawArrays(GLES30.GL_LINES, 0, gridCount)
+        GLES30.glEnable(GLES30.GL_DEPTH_TEST)
     }
 
     private fun bindAttribs() {
@@ -105,7 +109,9 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
             if (pathSet.contains(p)) {
                 r = 1f; g = 0.25f; bl = 0.2f
             }
-            val color = floatArrayOf(r, g, bl, 1f)
+            var alpha = 1f
+            if (c.transparentMode && p.kind.isStructure && p != c.selected) alpha = 0.28f
+            val color = floatArrayOf(r, g, bl, alpha)
             for (part in Geometry.partsFor(p)) {
                 if (part.prism) b.addPrism(part.box, part.diag, color) else b.addBox(part.box, color)
             }

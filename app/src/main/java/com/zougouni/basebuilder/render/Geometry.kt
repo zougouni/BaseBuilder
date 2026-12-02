@@ -67,7 +67,8 @@ object Geometry {
     fun partsFor(p: Piece): List<Part> {
         val x0 = p.x * S
         val z0 = p.z * S
-        val y0 = p.level * H
+        // murs et escaliers partent de la surface du niveau inférieur, planchers/toits à leur niveau
+        val y0 = if (p.kind.isWall || p.kind.isStairs) (p.level - 1) * H else p.level * H
         val cx = x0 + S / 2f
         val cz = z0 + S / 2f
         return when (p.kind) {
