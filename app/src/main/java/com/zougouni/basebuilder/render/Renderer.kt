@@ -14,10 +14,14 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
     private var program = 0
     private var uMvp = 0
     private var uLight = 0
+    private var skyProgram = 0
     private var meshVbo = 0
     private var gridVbo = 0
+    private var levelGridVbo = 0
+    private var skyVbo = 0
     private var meshCount = 0
     private var gridCount = 0
+    private var levelGridCount = 0
     private var width = 1
     private var height = 1
     var meshDirty = true
@@ -31,10 +35,14 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
         program = createProgram(VS, FS)
         uMvp = GLES30.glGetUniformLocation(program, "uMVP")
         uLight = GLES30.glGetUniformLocation(program, "uLightDir")
-        val bufs = IntArray(2)
-        GLES30.glGenBuffers(2, bufs, 0)
+        skyProgram = createProgram(VS_SKY, FS_SKY)
+        val bufs = IntArray(4)
+        GLES30.glGenBuffers(4, bufs, 0)
         meshVbo = bufs[0]
         gridVbo = bufs[1]
+        levelGridVbo = bufs[2]
+        skyVbo = bufs[3]
+        uploadRaw(skyVbo, floatArrayOf(-1f, -1f, 3f, -1f, -1f, 3f))
         meshDirty = true
     }
 
@@ -46,6 +54,14 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
 
     override fun onDrawFrame(gl: GL10?) {
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
+        // ciel en dégradé plein écran, sans test de profondeur
+        GLES30.glDisable(GLES30.GL_DEPTH_TEST)
+        GLES30.glUseProgram(skyProgram)
+        GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, skyVbo)
+        GLES30.glEnableVertexAttribArray(0)
+        GLES30.glVertexAttribPointer(0, 2, GLES30.GL_FLOAT, false, 8, 0)
+        GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
+        GLES30.glEnable(GLES30.GL_DEPTH_TEST)
         if (meshDirty) {
             rebuild()
             meshDirty = false
@@ -58,11 +74,14 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
         GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, meshVbo)
         bindAttribs()
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, meshCount)
-        // grille dessinée par-dessus, sans test de profondeur : visible au travers des sols/murs
+        // grilles dessinées par-dessus, sans test de profondeur : visibles au travers des sols/murs
         GLES30.glDisable(GLES30.GL_DEPTH_TEST)
         GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, gridVbo)
         bindAttribs()
         GLES30.glDrawArrays(GLES30.GL_LINES, 0, gridCount)
+        GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, levelGridVbo)
+        bindAttribs()
+        GLES30.glDrawArrays(GLES30.GL_LINES, 0, levelGridCount)
         GLES30.glEnable(GLES30.GL_DEPTH_TEST)
     }
 
@@ -74,6 +93,15 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
         GLES30.glVertexAttribPointer(1, 3, GLES30.GL_FLOAT, false, stride, 12)
         GLES30.glEnableVertexAttribArray(2)
         GLES30.glVertexAttribPointer(2, 4, GLES30.GL_FLOAT, false, stride, 24)
+    }
+
+    private fun uploadRaw(vbo: Int, data: FloatArray) {
+        val buf = ByteBuffer.allocateDirect(data.size * 4)
+            .order(ByteOrder.nativeOrder())
+            .asFloatBuffer()
+        buf.put(data).position(0)
+        GLES30.glBindBuffer(GLES30.GL_ARRAY_BUFFER, vbo)
+        GLES30.glBufferData(GLES30.GL_ARRAY_BUFFER, data.size * 4, buf, GLES30.GL_STATIC_DRAW)
     }
 
     private fun upload(vbo: Int, data: FloatArray): Int {
@@ -97,6 +125,9 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
     private fun rebuild() {
         val c = controller
         val b = Meshes.Builder()
+        // sol (herbe) : grande dalle sous la grille
+        val ground = 80f
+        b.addBox(Box(floatArrayOf(-ground, -0.1f, -ground), floatArrayOf(ground, 0f, ground)), floatArrayOf(0.36f, 0.42f, 0.28f, 1f))
         val pathSet = c.raidPath.toHashSet()
         for (p in c.world.pieces) {
             val base = if (p.kind.isDeployable) deployableColor(p.kind) else p.tier.color
@@ -150,6 +181,20 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
             gb.addLine(floatArrayOf(minX * Geometry.S, y, z), floatArrayOf((maxX + 1) * Geometry.S, y, z), gcol)
         }
         gridCount = upload(gridVbo, gb.toArray())
+
+        // grille du niveau de construction actif, en vert
+        val lb = Meshes.Builder()
+        val lcol = floatArrayOf(0.48f, 0.80f, 0.25f, 1f)
+        val ly = if (c.level == 0) 0.021f else Geometry.surfaceY(c.level - 1)
+        for (i in minX..maxX) {
+            val x = i * Geometry.S
+            lb.addLine(floatArrayOf(x, ly, minZ * Geometry.S), floatArrayOf(x, ly, (maxZ + 1) * Geometry.S), lcol)
+        }
+        for (j in minZ..maxZ) {
+            val z = j * Geometry.S
+            lb.addLine(floatArrayOf(minX * Geometry.S, ly, z), floatArrayOf((maxX + 1) * Geometry.S, ly, z), lcol)
+        }
+        levelGridCount = upload(levelGridVbo, lb.toArray())
     }
 
     private fun createProgram(vsSrc: String, fsSrc: String): Int {
@@ -170,6 +215,25 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
     }
 
     companion object {
+        private const val VS_SKY = """#version 300 es
+            layout(location=0) in vec2 aPos;
+            out float vY;
+            void main() {
+                vY = aPos.y;
+                gl_Position = vec4(aPos, 0.0, 1.0);
+            }
+        """
+        private const val FS_SKY = """#version 300 es
+            precision mediump float;
+            in float vY;
+            out vec4 frag;
+            void main() {
+                vec3 zenith = vec3(0.30, 0.52, 0.78);
+                vec3 horizon = vec3(0.76, 0.86, 0.95);
+                float t = clamp(vY * 0.5 + 0.5, 0.0, 1.0);
+                frag = vec4(mix(horizon, zenith, t), 1.0);
+            }
+        """
         private const val VS = """#version 300 es
             layout(location=0) in vec3 aPos;
             layout(location=1) in vec3 aNormal;
