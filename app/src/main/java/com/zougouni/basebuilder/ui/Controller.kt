@@ -124,9 +124,7 @@ class Controller(val context: Context) {
                     if (ghostValid) ghost else null
                 }
                 if (target != null && world.add(target)) {
-                    if (target.kind == PieceKind.FOUNDATION || target.kind == PieceKind.FOUNDATION_TRI) level = 1
-                    else if (target.kind.isFloor || target.kind.isWall || target.kind.isStairs) level = target.level + 1
-                    level = level.coerceIn(0, 8)
+                    // P0 : aucun changement de calque à la pose — seul le sélecteur d'étage modifie 'level'
                     refresh()
                 }
             }

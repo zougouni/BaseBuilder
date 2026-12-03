@@ -16,6 +16,9 @@
     <string name="transparency">Transparence</string>
     <string name="rotate">Pivoter</string>
     <string name="level_label">Étage</string>
+    <string name="level_active">Étage actif : %1$d</string>
+    <string name="zoom_in">Zoom +</string>
+    <string name="zoom_out">Zoom −</string>
     <string name="no_selection">Aucune sélection</string>
     <string name="cost_label">Coût</string>
     <string name="upkeep_label">Upkeep / jour</string>

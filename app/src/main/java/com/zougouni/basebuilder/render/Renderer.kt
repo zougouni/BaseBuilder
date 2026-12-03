@@ -150,8 +150,8 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
         }
         val ghost = c.ghost
         if (ghost != null) {
-            val col = if (c.ghostValid) floatArrayOf(0.25f, 1f, 0.35f, 0.45f)
-                      else floatArrayOf(1f, 0.25f, 0.2f, 0.45f)
+            val col = if (c.ghostValid) floatArrayOf(0.30f, 1f, 0.40f, 0.65f)
+                      else floatArrayOf(1f, 0.25f, 0.2f, 0.65f)
             for (part in Geometry.partsFor(ghost)) {
                 if (part.prism) b.addPrism(part.box, part.diag, col) else b.addBox(part.box, col)
             }

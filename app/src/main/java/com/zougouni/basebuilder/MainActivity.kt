@@ -32,6 +32,7 @@ class MainActivity : Activity() {
     private lateinit var textCost: TextView
     private lateinit var textUpkeep: TextView
     private lateinit var textRaid: TextView
+    private lateinit var textPath: TextView
     private lateinit var textLevel: TextView
     private lateinit var paletteRow: LinearLayout
     private lateinit var btnView: Button
@@ -52,6 +53,7 @@ class MainActivity : Activity() {
         textCost = findViewById(R.id.textCost)
         textUpkeep = findViewById(R.id.textUpkeep)
         textRaid = findViewById(R.id.textRaid)
+        textPath = findViewById(R.id.textPath)
         textLevel = findViewById(R.id.textLevel)
         paletteRow = findViewById(R.id.paletteRow)
         btnView = findViewById(R.id.btnView)
@@ -148,6 +150,8 @@ class MainActivity : Activity() {
             controller.transparentMode = !controller.transparentMode
             glView.invalidateMesh()
         }
+        findViewById<Button>(R.id.btnZoomIn).setOnClickListener { controller.camera.zoomBy(0.8f) }
+        findViewById<Button>(R.id.btnZoomOut).setOnClickListener { controller.camera.zoomBy(1.25f) }
         findViewById<Button>(R.id.btnLevelUp).setOnClickListener { controller.changeLevel(controller.level + 1) }
         findViewById<Button>(R.id.btnLevelDown).setOnClickListener { controller.changeLevel(controller.level - 1) }
     }
@@ -171,6 +175,12 @@ class MainActivity : Activity() {
         PieceKind.entries.filter { it.category == category }.forEach { k ->
             val b = Button(this)
             b.text = k.label
+            b.setTextSize(11f)
+            b.setSingleLine(false)
+            val minTouch = (48 * resources.displayMetrics.density).toInt()
+            b.minimumWidth = minTouch
+            b.minimumHeight = minTouch
+            b.setPadding(12, 8, 12, 8)
             b.setOnClickListener {
                 controller.kind = k
                 // murs/planchers/escaliers se posent au moins à l'étage 1
@@ -191,8 +201,9 @@ class MainActivity : Activity() {
         }
         textCost.text = "${getString(R.string.cost_label)} : ${controller.buildCost.format()}"
         textUpkeep.text = "${getString(R.string.upkeep_label)} : ${controller.upkeep.format()}"
-        textRaid.text = "${getString(R.string.raid_label)} (${controller.explosive.label}) : ${controller.raidTotal} · ${getString(R.string.tc_path_label)} : ${controller.raidPathCost}"
-        textLevel.text = "${getString(R.string.level_label)} ${controller.level}"
+        textRaid.text = "${getString(R.string.raid_label)} (${controller.explosive.label}) : ${controller.raidTotal}"
+        textPath.text = "${getString(R.string.tc_path_label)} : ${controller.raidPathCost}"
+        textLevel.text = getString(R.string.level_active, controller.level)
         glView.invalidateMesh()
     }
 
