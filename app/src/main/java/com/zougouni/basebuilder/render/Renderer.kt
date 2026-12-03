@@ -4,6 +4,7 @@ import android.opengl.GLES30
 import android.opengl.GLSurfaceView
 import com.zougouni.basebuilder.model.PieceKind
 import com.zougouni.basebuilder.ui.Controller
+import com.zougouni.basebuilder.ui.Tool
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import javax.microedition.khronos.egl.EGLConfig
@@ -153,6 +154,33 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
                       else floatArrayOf(1f, 0.25f, 0.2f, 0.45f)
             for (part in Geometry.partsFor(ghost)) {
                 if (part.prism) b.addPrism(part.box, part.diag, col) else b.addBox(part.box, col)
+            }
+        }
+        // Easy Place : marqueurs verts sur tous les emplacements valides
+        if (c.tool == Tool.PLACE) {
+            val spotCol = floatArrayOf(0.25f, 1f, 0.35f, 0.40f)
+            for (spot in c.ghostSpots) {
+                val x0 = spot.x * Geometry.S
+                val z0 = spot.z * Geometry.S
+                val baseY = when {
+                    spot.kind.isWall || spot.kind.isStairs -> (spot.level - 1) * Geometry.H
+                    spot.level == 0 -> 0f
+                    else -> spot.level * Geometry.H
+                }
+                if (spot.kind.isWall) {
+                    val e = spot.edge.coerceIn(0, 3)
+                    val box = when (e) {
+                        0 -> Box(floatArrayOf(x0, baseY, z0), floatArrayOf(x0 + Geometry.S, baseY + 0.45f, z0 + Geometry.WT))
+                        1 -> Box(floatArrayOf(x0 + Geometry.S - Geometry.WT, baseY, z0), floatArrayOf(x0 + Geometry.S, baseY + 0.45f, z0 + Geometry.S))
+                        2 -> Box(floatArrayOf(x0, baseY, z0 + Geometry.S - Geometry.WT), floatArrayOf(x0 + Geometry.S, baseY + 0.45f, z0 + Geometry.S))
+                        else -> Box(floatArrayOf(x0, baseY, z0), floatArrayOf(x0 + Geometry.WT, baseY + 0.45f, z0 + Geometry.S))
+                    }
+                    b.addBox(box, spotCol)
+                } else if (spot.kind.isTriangle) {
+                    b.addPrism(Box(floatArrayOf(x0, baseY, z0), floatArrayOf(x0 + Geometry.S, baseY + 0.18f, z0 + Geometry.S)), spot.diag, spotCol)
+                } else {
+                    b.addBox(Box(floatArrayOf(x0, baseY, z0), floatArrayOf(x0 + Geometry.S, baseY + 0.18f, z0 + Geometry.S)), spotCol)
+                }
             }
         }
         meshCount = upload(meshVbo, b.toArray())

@@ -30,6 +30,7 @@ class Controller(val context: Context) {
     var transparentMode = false
     var ghost: Piece? = null
     var ghostValid = false
+    var ghostSpots: List<Piece> = emptyList()
     var raidPath: List<Piece> = emptyList()
     var raidPathCost = 0
     var buildCost = Cost()
@@ -44,7 +45,61 @@ class Controller(val context: Context) {
         val rp = Costs.cheapestPathToTC(world, explosive)
         raidPath = rp.path
         raidPathCost = rp.cost
+        recomputeSpots()
         onChange?.invoke()
+    }
+
+    fun setLevel(l: Int) {
+        level = l.coerceIn(0, 8)
+        refresh()
+    }
+
+    /** Easy Place : tous les emplacements valides pour la pièce courante, à l'étage courant. */
+    fun recomputeSpots() {
+        val spots = mutableListOf<Piece>()
+        if (tool == Tool.PLACE && !kind.isDeployable) {
+            val lvl = if (kind.isWall || kind.isFloor || kind.isStairs) level.coerceAtLeast(1) else 0
+            val minX: Int
+            val minZ: Int
+            val maxX: Int
+            val maxZ: Int
+            if (world.pieces.isEmpty()) {
+                minX = -1; minZ = -1; maxX = 2; maxZ = 2
+            } else {
+                minX = world.pieces.minOf { it.x } - 1
+                minZ = world.pieces.minOf { it.z } - 1
+                maxX = world.pieces.maxOf { it.x } + 1
+                maxZ = world.pieces.maxOf { it.z } + 1
+            }
+            outer@ for (x in minX..maxX) {
+                for (z in minZ..maxZ) {
+                    if (spots.size >= 300) break@outer
+                    if (kind.isWall) {
+                        for (edge in 0..3) {
+                            val p = Piece(kind, tier, x, z, lvl, edge = edge, rot = rot)
+                            if (world.canPlace(p)) spots.add(p)
+                        }
+                    } else {
+                        val p = Piece(kind, tier, x, z, lvl, rot = rot, diag = if (kind.isTriangle) rot % 2 else 0)
+                        if (world.canPlace(p)) spots.add(p)
+                    }
+                }
+            }
+        }
+        ghostSpots = spots
+    }
+
+    private fun pickSpot(ray: Ray): Piece? {
+        var best: Piece? = null
+        var bestT = Float.MAX_VALUE
+        for (s in ghostSpots) {
+            val t = Geometry.rayAabb(ray, Geometry.aabbOf(s)) ?: continue
+            if (t < bestT) {
+                bestT = t
+                best = s
+            }
+        }
+        return best
     }
 
     fun onTap(ray: Ray) {
@@ -62,11 +117,15 @@ class Controller(val context: Context) {
                 }
             }
             Tool.PLACE -> {
-                updateGhost(ray)
-                val g = ghost
-                if (g != null && ghostValid && world.add(g)) {
-                    if (g.kind == PieceKind.FOUNDATION || g.kind == PieceKind.FOUNDATION_TRI) level = 1
-                    else if (g.kind.isFloor || g.kind.isWall || g.kind.isStairs) level = g.level + 1
+                // Easy Place : on pose d'abord l'emplacement pré-surligné touché, sinon le fantôme
+                val spot = pickSpot(ray)
+                val target = spot ?: run {
+                    updateGhost(ray)
+                    if (ghostValid) ghost else null
+                }
+                if (target != null && world.add(target)) {
+                    if (target.kind == PieceKind.FOUNDATION || target.kind == PieceKind.FOUNDATION_TRI) level = 1
+                    else if (target.kind.isFloor || target.kind.isWall || target.kind.isStairs) level = target.level + 1
                     level = level.coerceIn(0, 8)
                     refresh()
                 }
@@ -99,10 +158,12 @@ class Controller(val context: Context) {
     }
 
     private fun candidateFromRay(ray: Ray): Piece? {
+        // murs/planchers/escaliers ne se posent jamais sous l'étage 1 (jamais sous le sol)
+        val lvl = if (kind.isWall || kind.isFloor || kind.isStairs) level.coerceAtLeast(1) else level
         val planeY = when {
             kind == PieceKind.FOUNDATION || kind == PieceKind.FOUNDATION_TRI -> 0f
             kind.isDeployable -> Geometry.surfaceY(level)
-            else -> if (level >= 1) Geometry.surfaceY(level - 1) else 0f
+            else -> if (lvl >= 1) Geometry.surfaceY(lvl - 1) else 0f
         }
         val t = Geometry.rayPlane(ray, planeY) ?: return null
         val px = ray.origin[0] + ray.dir[0] * t
@@ -122,12 +183,12 @@ class Controller(val context: Context) {
                     best = d[i]
                     edge = i
                 }
-                Piece(kind, tier, cx, cz, level, edge = edge, rot = rot)
+                Piece(kind, tier, cx, cz, lvl, edge = edge, rot = rot)
             }
             kind.isDeployable ->
                 Piece(kind, Tier.WOOD, cx, cz, level, fx = lx.coerceIn(0.15f, 0.85f), fz = lz.coerceIn(0.15f, 0.85f))
             else ->
-                Piece(kind, tier, cx, cz, level, rot = rot, diag = if (kind.isTriangle) rot % 2 else 0)
+                Piece(kind, tier, cx, cz, lvl, rot = rot, diag = if (kind.isTriangle) rot % 2 else 0)
         }
     }
 

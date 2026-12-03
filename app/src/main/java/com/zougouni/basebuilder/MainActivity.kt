@@ -136,7 +136,10 @@ class MainActivity : Activity() {
         btnPlace.setOnClickListener { setTool(Tool.PLACE) }
         btnDeleteTool.setOnClickListener { setTool(Tool.DELETE) }
 
-        findViewById<Button>(R.id.btnRotate).setOnClickListener { controller.rotateGhost() }
+        findViewById<Button>(R.id.btnRotate).setOnClickListener {
+            controller.rotateGhost()
+            controller.refresh()
+        }
         findViewById<Button>(R.id.btnView).setOnClickListener {
             controller.camera.twoD = !controller.camera.twoD
             btnView.setText(if (controller.camera.twoD) R.string.view3d else R.string.view2d)
@@ -145,19 +148,14 @@ class MainActivity : Activity() {
             controller.transparentMode = !controller.transparentMode
             glView.invalidateMesh()
         }
-        findViewById<Button>(R.id.btnLevelUp).setOnClickListener {
-            controller.level = (controller.level + 1).coerceIn(0, 8)
-            updatePanels()
-        }
-        findViewById<Button>(R.id.btnLevelDown).setOnClickListener {
-            controller.level = (controller.level - 1).coerceIn(0, 8)
-            updatePanels()
-        }
+        findViewById<Button>(R.id.btnLevelUp).setOnClickListener { controller.setLevel(controller.level + 1) }
+        findViewById<Button>(R.id.btnLevelDown).setOnClickListener { controller.setLevel(controller.level - 1) }
     }
 
     private fun setTool(t: Tool) {
         controller.tool = t
         if (t != Tool.PLACE) controller.clearGhost()
+        controller.refresh()
         updateToolButtons()
         glView.invalidateMesh()
     }
@@ -175,7 +173,10 @@ class MainActivity : Activity() {
             b.text = k.label
             b.setOnClickListener {
                 controller.kind = k
+                // murs/planchers/escaliers se posent au moins à l'étage 1
+                if ((k.isWall || k.isFloor || k.isStairs) && controller.level < 1) controller.level = 1
                 setTool(Tool.PLACE)
+                controller.refresh()
             }
             paletteRow.addView(b)
         }
