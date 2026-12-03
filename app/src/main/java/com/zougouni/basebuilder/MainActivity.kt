@@ -148,8 +148,8 @@ class MainActivity : Activity() {
             controller.transparentMode = !controller.transparentMode
             glView.invalidateMesh()
         }
-        findViewById<Button>(R.id.btnLevelUp).setOnClickListener { controller.setLevel(controller.level + 1) }
-        findViewById<Button>(R.id.btnLevelDown).setOnClickListener { controller.setLevel(controller.level - 1) }
+        findViewById<Button>(R.id.btnLevelUp).setOnClickListener { controller.changeLevel(controller.level + 1) }
+        findViewById<Button>(R.id.btnLevelDown).setOnClickListener { controller.changeLevel(controller.level - 1) }
     }
 
     private fun setTool(t: Tool) {

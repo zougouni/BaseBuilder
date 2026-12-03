@@ -49,7 +49,7 @@ class Controller(val context: Context) {
         onChange?.invoke()
     }
 
-    fun setLevel(l: Int) {
+    fun changeLevel(l: Int) {
         level = l.coerceIn(0, 8)
         refresh()
     }
