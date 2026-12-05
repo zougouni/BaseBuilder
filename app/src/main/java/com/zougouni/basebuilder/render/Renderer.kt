@@ -64,7 +64,11 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
         GLES30.glDrawArrays(GLES30.GL_TRIANGLES, 0, 3)
         GLES30.glEnable(GLES30.GL_DEPTH_TEST)
         if (meshDirty) {
-            rebuild()
+            try {
+                rebuild()
+            } catch (e: Exception) {
+                android.util.Log.e("WorldRenderer", "rebuild ignoré (frame sautée)", e)
+            }
             meshDirty = false
         }
         val vp = controller.camera.vp(width.toFloat() / height)
@@ -124,16 +128,17 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
     }
 
     private fun rebuild() {
-        val c = controller
+        // snapshot immuable publié par le thread UI : aucune itération sur des listes vivantes ici (anti-CME)
+        val s = controller.renderState
         val b = Meshes.Builder()
         // sol (herbe) : grande dalle sous la grille
         val ground = 80f
         b.addBox(Box(floatArrayOf(-ground, -0.1f, -ground), floatArrayOf(ground, 0f, ground)), floatArrayOf(0.36f, 0.42f, 0.28f, 1f))
-        val pathSet = c.raidPath.toHashSet()
-        for (p in c.world.pieces) {
+        val pathSet = s.path
+        for (p in s.pieces) {
             val base = if (p.kind.isDeployable) deployableColor(p.kind) else p.tier.color
             var r = base[0]; var g = base[1]; var bl = base[2]
-            if (p == c.selected) {
+            if (p == s.selected) {
                 r = (r * 1.4f + 0.25f).coerceAtMost(1f)
                 g = (g * 1.4f + 0.25f).coerceAtMost(1f)
                 bl = (bl * 1.4f + 0.25f).coerceAtMost(1f)
@@ -142,24 +147,24 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
                 r = 1f; g = 0.25f; bl = 0.2f
             }
             var alpha = 1f
-            if (c.transparentMode && p.kind.isStructure && p != c.selected) alpha = 0.28f
+            if (s.transparent && p.kind.isStructure && p != s.selected) alpha = 0.28f
             val color = floatArrayOf(r, g, bl, alpha)
             for (part in Geometry.partsFor(p)) {
                 if (part.prism) b.addPrism(part.box, part.diag, color) else b.addBox(part.box, color)
             }
         }
-        val ghost = c.ghost
+        val ghost = s.ghost
         if (ghost != null) {
-            val col = if (c.ghostValid) floatArrayOf(0.30f, 1f, 0.40f, 0.65f)
+            val col = if (s.ghostValid) floatArrayOf(0.30f, 1f, 0.40f, 0.65f)
                       else floatArrayOf(1f, 0.25f, 0.2f, 0.65f)
             for (part in Geometry.partsFor(ghost)) {
                 if (part.prism) b.addPrism(part.box, part.diag, col) else b.addBox(part.box, col)
             }
         }
         // Easy Place : marqueurs verts sur tous les emplacements valides
-        if (c.tool == Tool.PLACE) {
+        if (controller.tool == Tool.PLACE) {
             val spotCol = floatArrayOf(0.25f, 1f, 0.35f, 0.40f)
-            for (spot in c.ghostSpots) {
+            for (spot in s.spots) {
                 val x0 = spot.x * Geometry.S
                 val z0 = spot.z * Geometry.S
                 val baseY = when {
@@ -191,11 +196,11 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
         val minZ: Int
         val maxX: Int
         val maxZ: Int
-        if (c.world.pieces.isNotEmpty()) {
-            minX = c.world.pieces.minOf { it.x } - 1
-            maxX = c.world.pieces.maxOf { it.x } + 1
-            minZ = c.world.pieces.minOf { it.z } - 1
-            maxZ = c.world.pieces.maxOf { it.z } + 1
+        if (s.pieces.isNotEmpty()) {
+            minX = s.pieces.minOf { it.x } - 1
+            maxX = s.pieces.maxOf { it.x } + 1
+            minZ = s.pieces.minOf { it.z } - 1
+            maxZ = s.pieces.maxOf { it.z } + 1
         } else {
             minX = -1; maxX = 2; minZ = -1; maxZ = 2
         }
@@ -213,7 +218,7 @@ class WorldRenderer(private val controller: Controller) : GLSurfaceView.Renderer
         // grille du niveau de construction actif, en vert
         val lb = Meshes.Builder()
         val lcol = floatArrayOf(0.48f, 0.80f, 0.25f, 1f)
-        val ly = if (c.level == 0) 0.021f else Geometry.surfaceY(c.level - 1)
+        val ly = if (s.level == 0) 0.021f else Geometry.surfaceY(s.level - 1)
         for (i in minX..maxX) {
             val x = i * Geometry.S
             lb.addLine(floatArrayOf(x, ly, minZ * Geometry.S), floatArrayOf(x, ly, (maxZ + 1) * Geometry.S), lcol)

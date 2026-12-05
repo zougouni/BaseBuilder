@@ -20,7 +20,7 @@ class Controller(val context: Context) {
 
     val world = World()
     val camera = Camera()
-    var tool = Tool.SELECT
+    @Volatile var tool = Tool.SELECT
     var kind = PieceKind.FOUNDATION
     var tier = Tier.WOOD
     var explosive = Explosive.ROCKET
@@ -31,6 +31,39 @@ class Controller(val context: Context) {
     var ghost: Piece? = null
     var ghostValid = false
     var ghostSpots: List<Piece> = emptyList()
+
+    /** Snapshot immuable publié par le thread UI et lu par le thread GL (évite toute ConcurrentModificationException). */
+    class RenderState(
+        val pieces: List<Piece>,
+        val ghost: Piece?,
+        val ghostValid: Boolean,
+        val spots: List<Piece>,
+        val selected: Piece?,
+        val path: Set<Piece>,
+        val transparent: Boolean,
+        val level: Int,
+    )
+
+    @Volatile var renderState: RenderState =
+        RenderState(emptyList(), null, false, emptyList(), null, emptySet(), false, 0)
+
+    private fun publishRender() {
+        renderState = RenderState(
+            pieces = world.pieces.toList(),
+            ghost = ghost,
+            ghostValid = ghostValid,
+            spots = ghostSpots.toList(),
+            selected = selected,
+            path = raidPath.toHashSet(),
+            transparent = transparentMode,
+            level = level,
+        )
+    }
+
+    fun setTransparent(v: Boolean) {
+        transparentMode = v
+        publishRender()
+    }
     var raidPath: List<Piece> = emptyList()
     var raidPathCost = 0
     var buildCost = Cost()
@@ -46,6 +79,7 @@ class Controller(val context: Context) {
         raidPath = rp.path
         raidPathCost = rp.cost
         recomputeSpots()
+        publishRender()
         onChange?.invoke()
     }
 
@@ -106,6 +140,7 @@ class Controller(val context: Context) {
         when (tool) {
             Tool.SELECT -> {
                 selected = pickPiece(ray)
+                publishRender()
                 onChange?.invoke()
             }
             Tool.DELETE -> {
@@ -135,6 +170,7 @@ class Controller(val context: Context) {
         val p = candidateFromRay(ray)
         ghost = p
         ghostValid = p != null && world.canPlace(p)
+        publishRender()
     }
 
     fun clearGhost() {

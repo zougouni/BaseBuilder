@@ -3,12 +3,12 @@ package com.zougouni.basebuilder.render
 data class Ray(val origin: FloatArray, val dir: FloatArray)
 
 class Camera {
-    var target = floatArrayOf(4.5f, 0f, 4.5f)
-    var yaw = 45f
-    var pitch = 40f
-    var distance = 35f
-    var fov = 55f
-    var twoD = false
+    @Volatile var target = floatArrayOf(4.5f, 0f, 4.5f)
+    @Volatile var yaw = 45f
+    @Volatile var pitch = 40f
+    @Volatile var distance = 35f
+    @Volatile var fov = 55f
+    @Volatile var twoD = false
 
     fun eye(): FloatArray {
         val p = if (twoD) 89.9f else pitch

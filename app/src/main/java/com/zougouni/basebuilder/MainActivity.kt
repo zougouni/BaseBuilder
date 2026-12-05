@@ -147,7 +147,7 @@ class MainActivity : Activity() {
             btnView.setText(if (controller.camera.twoD) R.string.view3d else R.string.view2d)
         }
         findViewById<Button>(R.id.btnTransp).setOnClickListener {
-            controller.transparentMode = !controller.transparentMode
+            controller.setTransparent(!controller.transparentMode)
             glView.invalidateMesh()
         }
         findViewById<Button>(R.id.btnZoomIn).setOnClickListener { controller.camera.zoomBy(0.8f) }

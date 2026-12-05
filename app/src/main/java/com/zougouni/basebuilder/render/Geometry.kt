@@ -87,6 +87,8 @@ object Geometry {
                         Part(box(e.min[0], y0, zA, e.min[0] + 0.3f, y0 + h, zB)),
                         Part(box(e.max[0] - 0.3f, y0, zA, e.max[0], y0 + h, zB)),
                         Part(box(e.min[0], y0 + h - 0.5f, zA, e.max[0], y0 + h, zB)),
+                        // vantail (porte fermée)
+                        Part(box(e.min[0] + 0.3f, y0, zA + (zB - zA) / 2f - 0.05f, e.max[0] - 0.3f, y0 + h - 0.5f, zA + (zB - zA) / 2f + 0.05f)),
                     )
                 } else {
                     val xA = e.min[0]; val xB = e.max[0]
@@ -94,6 +96,8 @@ object Geometry {
                         Part(box(xA, y0, e.min[2], xB, y0 + h, e.min[2] + 0.3f)),
                         Part(box(xA, y0, e.max[2] - 0.3f, xB, y0 + h, e.max[2])),
                         Part(box(xA, y0 + h - 0.5f, e.min[2], xB, y0 + h, e.max[2])),
+                        // vantail (porte fermée)
+                        Part(box(xA + (xB - xA) / 2f - 0.05f, y0, e.min[2] + 0.3f, xA + (xB - xA) / 2f + 0.05f, y0 + h - 0.5f, e.max[2] - 0.3f)),
                     )
                 }
             }

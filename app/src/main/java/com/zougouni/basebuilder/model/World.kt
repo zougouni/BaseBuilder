@@ -19,11 +19,13 @@ class World {
     }
 
     fun foundationAt(x: Int, z: Int): Piece? =
-        pieces.firstOrNull { it.kind == PieceKind.FOUNDATION && it.x == x && it.z == z }
+        pieces.firstOrNull {
+            (it.kind == PieceKind.FOUNDATION || it.kind == PieceKind.FOUNDATION_TRI) && it.x == x && it.z == z
+        }
 
     fun floorAt(x: Int, z: Int, level: Int): Piece? = pieces.firstOrNull {
         it.x == x && it.z == z && it.level == level && (
-            (it.kind == PieceKind.FOUNDATION && level == 0) ||
+            ((it.kind == PieceKind.FOUNDATION || it.kind == PieceKind.FOUNDATION_TRI) && level == 0) ||
                 it.kind == PieceKind.FLOOR ||
                 it.kind == PieceKind.FLOOR_TRI ||
                 it.kind == PieceKind.ROOF ||
@@ -68,7 +70,15 @@ class World {
         }
         if (p.kind.isWall) {
             if (p.level < 1 || p.edge !in 0..3) return false
+            // jamais 2 murs sur la même arête
             if (wallAt(p.x, p.z, p.level, p.edge) != null) return false
+            if (p.level == 1) {
+                // étage 1 : uniquement sur une arête de fondation (cellule courante ou de l'autre côté de l'arête)
+                if (foundationAt(p.x, p.z) != null) return true
+                val (nx, nz) = neighborAcross(p.edge, p.x, p.z)
+                return foundationAt(nx, nz) != null
+            }
+            // étages supérieurs : mur identique en dessous, ou plancher en dessous
             if (wallAt(p.x, p.z, p.level - 1, p.edge) != null) return true
             if (supportAt(p.x, p.z, p.level - 1)) return true
             val (nx, nz) = neighborAcross(p.edge, p.x, p.z)
